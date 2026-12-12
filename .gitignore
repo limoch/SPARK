@@ -1,0 +1,7 @@
+.pio/
+build/
+__pycache__/
+venv/
+*.zip
+*.bin
+*.elf

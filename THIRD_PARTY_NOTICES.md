@@ -1,0 +1,1 @@
+Face geometry and rendering portions adapted from Deskbot source code. The Deskbot repository is distributed under the Apache License, Version 2.0. See LICENSE_DESKBOT and NOTICE_DESKBOT for the original license and notice. Modifications adapt coordinate scale and integrate the renderer with STARBOY's Arduino_GFX/GC9A01 firmware.
