@@ -29,7 +29,7 @@ void StarboyBehavior::begin(FaceEngine* faceEngine) {
 
     if (face) {
         currentState = StarboyState::BOOT;
-        face->playActionName("boot", 1200);
+        face->playActionName("boot", BOOT_ACTION_MS);
         booting = true;
     }
 
@@ -152,10 +152,15 @@ void StarboyBehavior::updateBattery() {
 
 #if BATTERY_ADC_PIN >= 0
     uint32_t mv = analogReadMilliVolts(BATTERY_ADC_PIN);
-    float volts = ((float)mv / 1000.0f) * BATTERY_ADC_MULTIPLIER;
-    float pct = (volts - BATTERY_EMPTY_VOLTS) * 100.0f /
-                (BATTERY_FULL_VOLTS - BATTERY_EMPTY_VOLTS);
-    batteryPercentValue = (int)constrain((int)(pct + 0.5f), 0, 100);
+    // Защита от неисправного/неподключённого ADC-пина: если чтение = 0 мВ,
+    // это не означает 0% заряда — значит пин неверный или не подключён.
+    // В таком случае не обновляем batteryPercentValue, оставив прежнее значение.
+    if (mv > 100) {
+        float volts = ((float)mv / 1000.0f) * BATTERY_ADC_MULTIPLIER;
+        float pct = (volts - BATTERY_EMPTY_VOLTS) * 100.0f /
+                    (BATTERY_FULL_VOLTS - BATTERY_EMPTY_VOLTS);
+        batteryPercentValue = (int)constrain((int)(pct + 0.5f), 0, 100);
+    }
 #endif
 }
 
@@ -388,13 +393,13 @@ void StarboyBehavior::returnToBaseState() {
 }
 
 void StarboyBehavior::scheduleNextIdleAction() {
-    // STARBOY should feel calm: short actions are uncommon, not a constant loop.
-    nextIdleActionAt = millis() + (uint32_t)random(90000, 240000);
+    // Random idle actions 2-3 times per minute (every 20-30 seconds).
+    nextIdleActionAt = millis() + (uint32_t)random(20000, 30000);
 }
 
 void StarboyBehavior::scheduleNextMoodChange() {
-    // A mood is a longer-lived personality state (roughly 15-45 minutes).
-    nextMoodChangeAt = millis() + (uint32_t)random(900000, 2700000);
+    // A mood is a longer-lived personality state (roughly 10 minutes).
+    nextMoodChangeAt = millis() + (uint32_t)random(540000, 660000);
 }
 
 void StarboyBehavior::changeMood(StarboyMood mood) {
@@ -503,6 +508,30 @@ void StarboyBehavior::updateStateMachine() {
             return;
         }
         updateIdlePersonality();
+    }
+
+    // Критически низкий заряд (<= 10 %): грустное настроение + анимация love squish
+    if (batteryAvailableFlag && batteryPercentValue >= 0 &&
+        batteryPercentValue <= 10 && !chargingNow &&
+        currentState != StarboyState::SLEEP) {
+        if (!lowBatterySadActive) {
+            lowBatterySadActive = true;
+            currentMood = StarboyMood::SAD;
+            if (face) {
+                face->setMood((uint8_t)StarboyMood::SAD);
+                face->playActionName("love", 1500);  // love squish анимация
+            }
+        }
+    } else {
+        lowBatterySadActive = false;
+    }
+
+    // Разряд батареи не должен мешать засыпанию: LOW_BATTERY тоже уходит во сне
+    // по таймеру бездействия (если не идёт зарядка).
+    if (currentState == StarboyState::LOW_BATTERY && !chargingNow &&
+        millis() - lastActivityAt >= SLEEP_AFTER_MS) {
+        requestSleep("inactivity (low battery)");
+        return;
     }
 }
 

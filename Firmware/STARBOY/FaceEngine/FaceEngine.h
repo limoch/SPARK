@@ -4,6 +4,7 @@
 #include "face_core.h"
 #include "../MorphRenderer.h"
 #include "../Generated/AssetRegistry.h"
+#include "../Config.h"
 #include <esp_heap_caps.h>
 #include <stdio.h>
 
@@ -84,7 +85,7 @@ public:
     else if (!strcmp(name, "shake")) { pose=10; blinkNow(); }
     else if (!strcmp(name, "sleep")) { pose=5; setGaze(0.0f,0.25f); }
     else if (!strcmp(name, "wakeup")) { pose=6; blinkNow(); }
-    else if (!strcmp(name, "boot")) { pose=0; durationMs=1200; }
+    else if (!strcmp(name, "boot")) { pose=0; durationMs=BOOT_ACTION_MS; }
     else if (!strcmp(name, "love")) { pose=11; }
     else if (!strcmp(name, "happy")) { pose=1; }
     else if (!strcmp(name, "sad")) { pose=5; }

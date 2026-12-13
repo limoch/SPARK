@@ -19,9 +19,12 @@
 #define XIAOZHI_BUTTON_PIN (-1)
 #define BUTTON_HOLD_MS 650
 
-#define BATTERY_ADC_PIN (-1)
-#define BATTERY_ADC_MULTIPLIER 2.0f
-#define BATTERY_EMPTY_VOLTS 3.30f
+#define BATTERY_ADC_PIN (1)
+// Подберите под делитель напряжения на плате:
+//  - 100k/100k (1:2) → 2.0f
+//  - 200k/100k (1:3) → 3.0f
+#define BATTERY_ADC_MULTIPLIER 3.0f
+#define BATTERY_EMPTY_VOLTS 2.80f   // ниже, чтобы не было ложного 0% при неточном ADC
 #define BATTERY_FULL_VOLTS 4.20f
 #define LOW_BATTERY_PERCENT 20
 
@@ -56,12 +59,15 @@
 #define PARALLAX_FLOAT_PERIOD_MS 7200UL
 
 // Power management
-#define SLEEP_AFTER_MS (180UL * 1000UL)
+#define SLEEP_AFTER_MS (300UL * 1000UL)  // 5 минут бездействия перед сном
 #define SLEEP_SCREEN_OFF_DELAY_MS 0UL
 #define SBA_BLINK_US 65000UL
 #define MOTION_ACTIVITY_THRESHOLD 1150.0f
 #define MOTION_ACTIVITY_HOLD_MS 450UL
 #define SLEEP_LIGHT_WAKE_INTERVAL_US 50000ULL // timer wake to sample IMU/charger
 #define CHARGER_POLL_MS 250UL
+
+// Boot animation: play quickly so the device is responsive right after power-on.
+#define BOOT_ACTION_MS 250UL
 
 // All animation assets are compiled geometry poses in Generated/; no frame player.

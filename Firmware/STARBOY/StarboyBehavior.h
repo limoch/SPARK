@@ -58,10 +58,12 @@ public:
     bool imuAvailable() const { return imuReady; }
     bool batteryAvailable() const { return batteryAvailableFlag; }
     bool chargingAvailable() const { return chargingAvailableFlag; }
+    bool isCharging() const { return chargingNow; }
     bool displayPowerSaveRequested() const { return displaySleepRequested; }
     bool inLowPowerSleep() const { return displaySleepRequested; }
 
 private:
+    bool lowBatterySadActive = false;  // критически низкий заряд: грустное настроение уже активировано
     FaceEngine* face = nullptr;
 
     StarboyState currentState = StarboyState::BOOT;
